@@ -52,9 +52,14 @@
             <img src="icon-192.png" alt="" class="w-9 h-9 rounded-xl border border-slate-200 shadow-2xs" onerror="this.style.display='none'">
             <span class="text-lg font-extrabold text-slate-900 tracking-tight">Môj Pomocník</span>
         </div>
-        <button onclick="togglePartnerMode()" class="touch-action px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl border border-slate-300 active:scale-95 transition flex items-center gap-1.5">
-            ⚙️ <span>Pre rodinu</span>
-        </button>
+        <div class="flex items-center gap-2">
+            <button onclick="openManualModal()" class="touch-action px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-900 text-sm font-bold rounded-xl border border-sky-300 active:scale-95 transition flex items-center gap-1.5">
+                📖 <span>Návod</span>
+            </button>
+            <button onclick="togglePartnerMode()" class="touch-action px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl border border-slate-300 active:scale-95 transition flex items-center gap-1.5">
+                ⚙️ <span>Pre rodinu</span>
+            </button>
+        </div>
     </header>
 
     <!-- Čitateľné neblokujúce oznámenie namiesto alert() -->
@@ -62,6 +67,58 @@
         <div id="app-banner-inner" class="rounded-2xl border-2 px-4 py-3 text-lg font-bold shadow-sm flex items-center justify-between gap-3">
             <span id="app-banner-text"></span>
             <button onclick="hideBanner()" class="px-3 py-1 rounded-lg bg-white/70 text-slate-900 text-base font-bold">OK</button>
+        </div>
+    </div>
+
+    <!-- MODÁLNY MANUÁL / NÁVOD -->
+    <div id="manual-modal" onclick="if(event.target===this)closeManualModal()" class="fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-7 space-y-5 shadow-2xl border-2 border-slate-300 my-auto max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2 border-b-2 border-slate-200 pb-3">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">📖 Návod na používanie</h2>
+                <button onclick="closeManualModal()" aria-label="Zavrieť návod" class="touch-action px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-xl font-black text-lg border border-slate-300">
+                    ✖️ Zavrieť
+                </button>
+            </div>
+
+            <button onclick="speakText('Vitajte v aplikácii Môj Pomocník. Žltý odkaz vám prečíta správu od rodiny. Zelené tlačidlo Ísť domov spustí navigáciu domov. Červené tlačidlo Zavolať pomoc vytočí rodinu po piatich sekundách. Úlohy a lieky si označíte ťuknutím.')"
+                    class="touch-action w-full bg-amber-100 hover:bg-amber-200 text-amber-950 font-black py-3 px-4 rounded-2xl border-2 border-amber-300 text-lg flex items-center justify-center gap-2">
+                🔊 Prečítať stručný návod nahlas
+            </button>
+
+            <div class="space-y-4 text-slate-800 text-base sm:text-lg leading-relaxed">
+                <section class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <h3 class="text-xl font-black text-slate-900">1. Pre seniora (hlavná obrazovka)</h3>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li><strong>Čas a orientácia:</strong> veľké hodiny, časť dňa, dátum a najbližšia nesplnená úloha.</li>
+                        <li><strong>📌 Odkaz na dnes:</strong> po ťuknutí na žltú kartu aplikácia správu prečíta nahlas.</li>
+                        <li><strong>🏠 ÍSŤ DOMOV:</strong> spustí pešiu navigáciu na nastavenú adresu domova.</li>
+                        <li><strong>🆘 ZAVOLAŤ POMOC:</strong> 5-sekundové odpočítavanie s tlačidlom <em>ZRUŠIŤ (Omyl)</em>; potom vytočí opatrovníka.</li>
+                        <li><strong>📋 Plán a lieky:</strong> ťuknutím označíte ako splnené (✅). Každý nový deň sa úlohy automaticky obnovia.</li>
+                        <li><strong>❤️ Rodina:</strong> <em>🔊 Kto je?</em> povie meno a vzťah, <em>📞 Volať</em> hneď zavolá.</li>
+                    </ul>
+                </section>
+
+                <section class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                    <h3 class="text-xl font-black text-emerald-950">2. Pre rodinu / opatrovníka (⚙️ Pre rodinu)</h3>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li>Vpravo hore kliknite na <strong>⚙️ Pre rodinu</strong> a zadajte PIN (predvolený pri prvom spustení: <code>1234</code>).</li>
+                        <li>Vyplňte denný odkaz, adresu domova, SOS číslo, lieky a kontakty na rodinu a kliknite na <strong>💾 Uložiť nastavenia</strong>.</li>
+                        <li>V sekcii <strong>🔗 Prenos na telefón pacienta</strong> oskenujte QR kód mobilom seniora alebo mu pošlite odkaz cez WhatsApp / SMS — všetky nastavenia sa mu prenesú bez účtu a bez servera.</li>
+                    </ul>
+                </section>
+
+                <section class="p-4 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-2">
+                    <h3 class="text-xl font-black text-sky-950">3. Ikona a Widget na plochu mobilu</h3>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li><strong>iPhone (Safari):</strong> <em>Zdieľať</em> → <strong>Pridať na plochu</strong>. Pre widget na plochu vytvorte v Apple appke <em>Skratky</em> skratku na otvorenie <code>alzheimer.sanoai.sk</code>.</li>
+                        <li><strong>Android (Chrome):</strong> menu <em>⋮</em> → <strong>Pridať na plochu</strong> / <strong>Inštalovať aplikáciu</strong>.</li>
+                    </ul>
+                </section>
+            </div>
+
+            <button onclick="closeManualModal()" class="touch-senior w-full bg-slate-900 hover:bg-slate-800 text-white font-black rounded-2xl text-xl">
+                Rozumiem — zavrieť návod
+            </button>
         </div>
     </div>
 
@@ -303,6 +360,22 @@
         window.hideBanner = function() {
             document.getElementById('app-banner').classList.add('hidden');
         };
+
+        window.openManualModal = function() {
+            const m = document.getElementById('manual-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.closeManualModal = function() {
+            const m = document.getElementById('manual-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') window.closeManualModal();
+        });
 
         function escapeHtml(str) {
             return String(str || '')
