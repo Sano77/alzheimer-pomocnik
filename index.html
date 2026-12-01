@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>Pomocník pre seniorov</title>
     <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <meta name="theme-color" content="#FAF9F6">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,99 +19,110 @@
             --text-main: #0F172A;
             --touch-target: 68px;
         }
-        body { 
-            background-color: var(--bg-canvas); 
-            color: var(--text-main); 
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; 
-            font-size: 20px; 
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            font-size: 20px;
             -webkit-tap-highlight-color: transparent;
         }
         h1 { font-size: 34px; font-weight: 800; line-height: 1.2; }
-        h2 { font-size: 27px; font-weight: 800; line-height: 1.25; }
+        h2 { font-size: 26px; font-weight: 800; line-height: 1.25; }
         h3 { font-size: 22px; font-weight: 700; }
         p { font-size: 20px; line-height: 1.5; }
 
         .touch-senior { min-height: var(--touch-target); }
         .touch-action { min-height: 56px; }
-        
-        /* Zlepšenie kontrastu kariet oproti krémovému podkladu (WCAG 1.4.11) */
+
+        /* Vysoký kontrast kariet oproti teplému krémovému podkladu (WCAG AAA) */
         .senior-surface {
             background-color: #FFFFFF;
             border: 2px solid #CBD5E1;
-            border-radius: 1.25rem;
-            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.07);
+            border-radius: 1.35rem;
+            box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.06);
             padding: 1.5rem;
         }
     </style>
 </head>
-<body class="min-h-screen pb-20">
+<body class="min-h-screen pb-16">
 
-    <!-- HORISONTÁLNY HEADER: Dôstojný, bez tmavého stresujúceho bloku -->
-    <header class="bg-white border-b-2 border-slate-200 px-4 py-3 flex justify-between items-center shadow-sm">
-        <div class="flex items-center space-x-2">
-            <span id="sync-status" class="w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-sm" title="Stav synchronizácie"></span>
-            <span id="sync-text" class="text-base font-bold text-slate-800">Môj Pomocník</span>
-            <span id="family-badge" class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-md font-mono border border-slate-300"></span>
+    <!-- POKOJNÝ HEADER: Bez technických kódov, aby seniora nič nemiatlo -->
+    <header class="bg-white/95 border-b-2 border-slate-200 px-4 py-3 flex justify-between items-center shadow-xs sticky top-0 z-30 backdrop-blur-sm">
+        <div class="flex items-center gap-2.5">
+            <img src="icon-192.png" alt="" class="w-9 h-9 rounded-xl border border-slate-200 shadow-2xs" onerror="this.style.display='none'">
+            <span class="text-lg font-extrabold text-slate-900 tracking-tight">Môj Pomocník</span>
         </div>
-        <button onclick="togglePartnerMode()" class="touch-action px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-base font-bold rounded-xl border-2 border-slate-300 active:scale-95 transition flex items-center gap-1">
-            ⚙️ <span class="hidden sm:inline">Správa (Partner)</span>
+        <button onclick="togglePartnerMode()" class="touch-action px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl border border-slate-300 active:scale-95 transition flex items-center gap-1.5">
+            ⚙️ <span>Pre rodinu</span>
         </button>
     </header>
+
+    <!-- Čitateľné neblokujúce oznámenie namiesto alert() -->
+    <div id="app-banner" class="hidden max-w-xl mx-auto mt-3 px-4">
+        <div id="app-banner-inner" class="rounded-2xl border-2 px-4 py-3 text-lg font-bold shadow-sm flex items-center justify-between gap-3">
+            <span id="app-banner-text"></span>
+            <button onclick="hideBanner()" class="px-3 py-1 rounded-lg bg-white/70 text-slate-900 text-base font-bold">OK</button>
+        </div>
+    </div>
 
     <!-- REŽIM PACIENT -->
     <main id="patient-view" class="max-w-xl mx-auto p-4 space-y-6">
 
         <!-- 1. ČASOVÉ UKOTVENIE (Reality Orientation) -->
-        <section class="senior-surface p-6 text-center space-y-2">
-            <p id="day-part" class="text-2xl font-black text-blue-700 uppercase tracking-wider">Dopoludnie</p>
-            <div id="current-time" class="text-6xl sm:text-7xl font-extrabold text-slate-900 tracking-tight my-1">00:00</div>
-            <p id="current-date" class="text-2xl text-slate-700 font-semibold"></p>
+        <section class="senior-surface text-center space-y-2.5">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200">
+                <span id="day-part-icon" class="text-2xl">☀️</span>
+                <span id="day-part" class="text-2xl font-black text-blue-800 uppercase tracking-wide">Dopoludnie</span>
+            </div>
+            <div id="current-time" class="text-6xl sm:text-7xl font-extrabold text-slate-900 tracking-tight tabular-nums my-1">00:00</div>
+            <p id="current-date" class="text-2xl text-slate-700 font-semibold capitalize"></p>
+            <div id="next-task-pill" class="hidden pt-2 border-t border-slate-100 text-lg font-bold text-emerald-800"></div>
         </section>
 
         <!-- 2. DENNÝ ODKAZ (Audio asistent) -->
-        <section onclick="speakText(document.getElementById('daily-note-display').innerText)" 
-                 class="senior-surface bg-amber-50 border-amber-300 p-6 cursor-pointer active:bg-amber-100 transition space-y-3">
-            <div class="flex justify-between items-center border-b border-amber-200 pb-2">
+        <section onclick="speakText(document.getElementById('daily-note-display').innerText)"
+                 role="button" tabindex="0"
+                 onkeydown="if(event.key==='Enter'||event.key===' ')speakText(document.getElementById('daily-note-display').innerText)"
+                 class="senior-surface bg-amber-50/90 border-amber-300 cursor-pointer active:bg-amber-100 transition space-y-3">
+            <div class="flex justify-between items-center border-b border-amber-200 pb-2.5 gap-2">
                 <h2 class="text-2xl font-black text-amber-950 flex items-center gap-2">
-                    📌 Odkaz na dnes:
+                    📌 Odkaz na dnes
                 </h2>
-                <span class="touch-action px-4 py-2 bg-amber-200 text-amber-950 rounded-xl text-lg font-bold flex items-center gap-1 shadow-sm">
+                <span class="touch-action px-4 py-2 bg-amber-200 text-amber-950 rounded-xl text-lg font-bold flex items-center gap-1.5 shadow-xs shrink-0">
                     🔊 Vypočuť
                 </span>
             </div>
             <p id="daily-note-display" class="text-2xl sm:text-3xl font-bold text-slate-900 leading-snug"></p>
         </section>
 
-        <!-- 3. HLAVNÉ ZÁCHRANNÉ AKCIE (Už bez pulzujúcej paniky) -->
+        <!-- 3. HLAVNÉ ZÁCHRANNÉ AKCIE (Stabilné, pokojné, vysoký kontrast) -->
         <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Tlačidlo DOMOV -->
-            <button onclick="navigateHome()" 
-                    class="touch-senior bg-emerald-700 hover:bg-emerald-800 text-white p-5 rounded-2xl shadow-md flex flex-col items-center justify-center space-y-1.5 border-b-4 border-emerald-950 active:scale-98 transition">
+            <button onclick="navigateHome()"
+                    class="touch-senior bg-emerald-700 hover:bg-emerald-800 text-white p-5 rounded-2xl shadow-md flex flex-col items-center justify-center space-y-1.5 border-b-4 border-emerald-950 active:scale-[0.99] transition">
                 <span class="text-4xl">🏠</span>
                 <span class="text-2xl font-black tracking-wide">ÍSŤ DOMOV</span>
                 <span class="text-base text-emerald-100 font-semibold">Spustiť navigáciu</span>
             </button>
 
-            <!-- Tlačidlo SOS: Stabilné, pokojné, bez animate-pulse -->
-            <button onclick="initiateSOSPrompt()" 
-                    class="touch-senior bg-red-700 hover:bg-red-800 text-white p-5 rounded-2xl shadow-md flex flex-col items-center justify-center space-y-1.5 border-b-4 border-red-950 active:scale-98 transition">
+            <button onclick="initiateSOSPrompt()"
+                    class="touch-senior bg-red-700 hover:bg-red-800 text-white p-5 rounded-2xl shadow-md flex flex-col items-center justify-center space-y-1.5 border-b-4 border-red-950 active:scale-[0.99] transition">
                 <span class="text-4xl">🆘</span>
                 <span class="text-2xl font-black tracking-wide">ZAVOLAŤ POMOC</span>
-                <span class="text-base text-red-100 font-semibold">Odošle GPS a zavolá</span>
+                <span class="text-base text-red-100 font-semibold">Odošle polohu a zavolá</span>
             </button>
         </section>
 
-        <!-- 4. MODÁLNE ODPOČÍTAVANIE PRE SOS (Zamedzenie falošným poplachom z trasu rúk) -->
+        <!-- 4. MODÁLNE ODPOČÍTAVANIE PRE SOS -->
         <div id="sos-countdown-modal" class="fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4 hidden">
             <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-5 shadow-2xl border-4 border-red-500">
-                <span class="text-5xl">🆘</span>
+                <span class="text-5xl block">🆘</span>
                 <h3 class="text-3xl font-black text-slate-900">Vytáčam pomoc...</h3>
-                <p class="text-xl text-slate-700 font-medium">Voláme opatrovníkovi a odosielame vašu polohu za:</p>
-                
-                <div id="sos-timer-number" class="text-7xl font-extrabold text-red-600 my-2">5</div>
+                <p class="text-xl text-slate-700 font-medium">Voláme opatrovníkovi a pripravujeme vašu polohu za:</p>
+
+                <div id="sos-timer-number" class="text-7xl font-extrabold text-red-600 tabular-nums my-2">5</div>
 
                 <div class="space-y-3 pt-2">
-                    <button onclick="cancelSOS()" class="touch-senior w-full bg-slate-200 hover:bg-slate-300 text-slate-900 text-2xl font-black rounded-2xl border-2 border-slate-400 active:scale-98 transition">
+                    <button onclick="cancelSOS()" class="touch-senior w-full bg-slate-200 hover:bg-slate-300 text-slate-900 text-2xl font-black rounded-2xl border-2 border-slate-400 active:scale-[0.99] transition">
                         ✖️ ZRUŠIŤ (Omyl)
                     </button>
                     <button onclick="executeSOSNow()" class="touch-action w-full bg-red-700 hover:bg-red-800 text-white text-xl font-bold rounded-2xl">
@@ -120,41 +132,58 @@
             </div>
         </div>
 
-        <!-- 5. PLÁN A LIEKY (Zjednodušená plochá štruktúra bez prečiarkovania) -->
-        <section class="senior-surface p-6 space-y-4">
-            <h2 class="text-3xl font-black text-slate-900 border-b-2 border-slate-200 pb-3">
+        <!-- 5. PLÁN A LIEKY (Automatický denný reset o polnoci) -->
+        <section class="senior-surface space-y-4">
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 border-b-2 border-slate-200 pb-3">
                 📋 Dnešný plán a lieky
             </h2>
             <div id="patient-tasks-list" class="space-y-3"></div>
         </section>
 
-        <!-- 6. BLÍZKI A RODINA (Veľké oddelené tlačidlá) -->
-        <section class="senior-surface p-6 space-y-4">
-            <h2 class="text-3xl font-black text-slate-900 border-b-2 border-slate-200 pb-3">
+        <!-- 6. BLÍZKI A RODINA -->
+        <section class="senior-surface space-y-4">
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 border-b-2 border-slate-200 pb-3">
                 ❤️ Moja rodina a blízki
             </h2>
             <div id="patient-family-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         </section>
+
+        <footer class="text-center text-xs text-slate-400 pt-2">
+            <span id="family-badge"></span>
+        </footer>
     </main>
 
-    <!-- REŽIM PARTNER -->
+    <!-- REŽIM PARTNER (OPATROVNÍK) -->
     <main id="partner-view" class="max-w-2xl mx-auto p-4 space-y-6 hidden">
-        <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-md flex justify-between items-center">
+        <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-md flex flex-wrap justify-between items-center gap-3">
             <div>
-                <h1 class="text-2xl font-bold">⚙️ Správa aplikácie (Partner)</h1>
-                <p class="text-slate-300 text-sm">Zmeny sa synchronizujú priamo s telefónom pacienta.</p>
+                <h1 class="text-2xl font-bold">⚙️ Správa pre rodinu</h1>
+                <p id="sync-text" class="text-slate-300 text-sm">Bezúdržbový režim (uložené v mobile + prenos cez QR/odkaz)</p>
             </div>
             <button onclick="switchToPatientView()" class="touch-action bg-white text-slate-900 font-bold px-5 py-2.5 rounded-xl shadow hover:bg-slate-100">
                 Späť k pacientovi
             </button>
         </div>
 
-        <!-- BOX: Párovanie rodiny a prepojenie s pacientom -->
+        <!-- BOX: Pridanie na plochu a Widget na jedno ťuknutie -->
+        <section class="bg-sky-50 border-2 border-sky-300 p-6 rounded-2xl shadow-sm space-y-3">
+            <h2 class="text-2xl font-bold text-sky-950">📱 Ikona a Widget na plochu mobilu</h2>
+            <p class="text-base text-slate-700">Aby sa senior dostal do aplikácie jedným ťuknutím bez hľadania v prehliadači:</p>
+            <ul class="text-base text-slate-800 space-y-1.5 list-disc pl-5">
+                <li><strong>iPhone (Safari):</strong> Ťuknite na tlačidlo <em>Zdieľať</em> (štvorček so šípkou) → <strong>Pridať na plochu</strong>. Pre veľký widget na ploche použite vstavanú appku <em>Skratky</em> (Otvoriť URL <code>alzheimer.sanoai.sk</code>).</li>
+                <li><strong>Android (Chrome):</strong> Ťuknite na menu <em>⋮</em> → <strong>Pridať na plochu</strong> / <strong>Inštalovať aplikáciu</strong>.</li>
+            </ul>
+            <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="hidden touch-action w-full bg-sky-700 hover:bg-sky-800 text-white text-base font-bold py-3 px-4 rounded-xl shadow">
+                📲 Pridať ikonu na plochu teraz
+            </button>
+        </section>
+
+        <!-- BOX: Párovanie rodiny a prenos dát na telefón pacienta -->
         <section class="bg-emerald-50 border-2 border-emerald-400 p-6 rounded-2xl shadow-md space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-2xl font-bold text-emerald-950">🔗 Prepojenie s telefónom pacienta</h2>
-                    <p class="text-base text-emerald-800">Unikátny kód vašej rodiny: <b id="display-family-id" class="font-mono text-lg bg-white px-2 py-0.5 rounded border border-emerald-300">...</b></p>
+                    <h2 class="text-2xl font-bold text-emerald-950">🔗 Prenos na telefón pacienta</h2>
+                    <p class="text-base text-emerald-800">Kód rodiny: <b id="display-family-id" class="font-mono text-lg bg-white px-2 py-0.5 rounded border border-emerald-300">...</b></p>
                 </div>
                 <button onclick="generateNewFamilyId()" class="touch-action text-sm bg-white text-emerald-900 border border-emerald-400 px-3 py-2 rounded-xl font-bold hover:bg-emerald-100">
                     Nový kód
@@ -164,9 +193,7 @@
             <div class="flex flex-col sm:flex-row items-center gap-5 pt-2 border-t border-emerald-200">
                 <canvas id="qr-canvas" class="rounded-xl shadow-sm border bg-white"></canvas>
                 <div class="space-y-3 flex-1 text-center sm:text-left">
-                    <p class="text-lg font-bold text-slate-900">Ako pripojiť telefón pacienta:</p>
-                    <p class="text-base text-slate-700">1. Naskenujte tento QR kód fotoaparátom v telefóne pacienta.</p>
-                    <p class="text-base text-slate-700">2. Alebo pošlite odkaz cez WhatsApp / SMS:</p>
+                    <p class="text-base text-slate-700">QR kód aj odkaz obsahujú všetky vaše nastavenia (odkaz, adresu domova, lieky aj rodinu). Stačí ich otvoriť v mobile pacienta:</p>
                     <button onclick="copyPatientLink()" class="touch-action w-full bg-emerald-700 hover:bg-emerald-800 text-white text-base font-bold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2">
                         📋 Skopírovať odkaz pre pacienta
                     </button>
@@ -176,9 +203,9 @@
 
         <!-- SOS Upozornenie -->
         <section id="sos-alert-box" class="bg-red-50 p-6 rounded-2xl shadow-md border-2 border-red-400 hidden space-y-3">
-            <div class="flex justify-between items-start">
+            <div class="flex justify-between items-start gap-2">
                 <div>
-                    <h2 class="text-2xl font-black text-red-900">🚨 Záznam o stlačení SOS!</h2>
+                    <h2 class="text-2xl font-black text-red-900">🚨 Záznam o stlačení SOS</h2>
                     <p id="sos-time-display" class="text-red-800 font-bold mt-1 text-lg"></p>
                     <p id="sos-accuracy-display" class="text-base text-red-700 mt-1"></p>
                 </div>
@@ -190,7 +217,7 @@
         </section>
 
         <!-- 1. Nastavenia -->
-        <section class="senior-surface p-6 space-y-4">
+        <section class="senior-surface space-y-4">
             <h2 class="text-2xl font-bold text-slate-900 border-b pb-2">1. Nastavenia a bezpečnosť</h2>
             <div>
                 <label class="block text-base font-semibold text-slate-700 mb-1">Dnešný odkaz pre pacienta:</label>
@@ -201,8 +228,12 @@
                 <input type="text" id="input-home-address" class="w-full p-3 border-2 border-slate-300 rounded-xl text-xl" placeholder="Adresa domov (napr. Vysoká 15, Bratislava)">
             </div>
             <div>
-                <label class="block text-base font-semibold text-slate-700 mb-1">Telefónne číslo partnera (pre SOS tlačidlo):</label>
-                <input type="tel" id="input-sos-phone" class="w-full p-3 border-2 border-slate-300 rounded-xl text-xl" placeholder="Telefónne číslo pre SOS (napr. 0902250390)">
+                <label class="block text-base font-semibold text-slate-700 mb-1">Telefónne číslo opatrovníka (pre SOS tlačidlo):</label>
+                <input type="tel" id="input-sos-phone" class="w-full p-3 border-2 border-slate-300 rounded-xl text-xl" placeholder="Napr. +421902250390">
+            </div>
+            <div>
+                <label class="block text-base font-semibold text-slate-700 mb-1">PIN pre vstup do správy (predvolený 1234):</label>
+                <input type="password" inputmode="numeric" id="input-partner-pin" class="w-full p-3 border-2 border-slate-300 rounded-xl text-xl" placeholder="Nový 4+ miestny PIN (nechajte prázdne pre zachovanie)">
             </div>
             <button onclick="saveGeneralSettings()" class="touch-senior w-full bg-slate-900 hover:bg-slate-800 text-white font-black rounded-xl text-2xl shadow">
                 💾 Uložiť nastavenia
@@ -210,7 +241,7 @@
         </section>
 
         <!-- 2. Úlohy -->
-        <section class="senior-surface p-6 space-y-4">
+        <section class="senior-surface space-y-4">
             <h2 class="text-2xl font-bold text-slate-900 border-b pb-2">2. Správa úloh a liekov</h2>
             <div class="flex flex-col sm:flex-row gap-2">
                 <input type="time" id="input-task-time" class="p-3 border-2 border-slate-300 rounded-xl text-xl" value="08:00">
@@ -221,13 +252,13 @@
         </section>
 
         <!-- 3. Rodina -->
-        <section class="senior-surface p-6 space-y-4">
+        <section class="senior-surface space-y-4">
             <h2 class="text-2xl font-bold text-slate-900 border-b pb-2">3. Správa rodiny a blízkych</h2>
             <div class="space-y-3">
                 <input type="text" id="input-fam-name" class="w-full p-3 border-2 border-slate-300 rounded-xl text-xl" placeholder="Meno (napr. Zuzka)">
                 <input type="text" id="input-fam-relation" class="w-full p-3 border-2 border-slate-300 rounded-xl text-xl" placeholder="Vzťah (napr. Vaša dcéra)">
                 <input type="tel" id="input-fam-phone" class="w-full p-3 border-2 border-slate-300 rounded-xl text-xl" placeholder="Telefónne číslo">
-                <input type="text" id="input-fam-photo" class="w-full p-3 border-2 border-slate-300 rounded-xl text-xl" placeholder="Odkaz na fotku (alebo nechajte prázdne pre ikonu)">
+                <input type="url" id="input-fam-photo" class="w-full p-3 border-2 border-slate-300 rounded-xl text-xl" placeholder="https://... odkaz na fotku (voliteľné)">
                 <button onclick="addFamilyMember()" class="touch-senior w-full bg-emerald-700 hover:bg-emerald-800 text-white font-black rounded-xl text-2xl shadow">
                     ➕ Pridať člena rodiny
                 </button>
@@ -236,32 +267,123 @@
         </section>
     </main>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    <script>
+        const DEFAULT_PIN = "1234";
+        let deferredInstallPrompt = null;
 
-        const PARTNER_PIN = "1234";
-        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('pwa-install-btn');
+            if (btn) btn.classList.remove('hidden');
+        });
+
+        window.triggerPwaInstall = async function() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            document.getElementById('pwa-install-btn').classList.add('hidden');
+        };
+
+        function showBanner(msg, tone = 'info') {
+            const wrap = document.getElementById('app-banner');
+            const inner = document.getElementById('app-banner-inner');
+            const text = document.getElementById('app-banner-text');
+            const styles = {
+                info: 'bg-sky-50 border-sky-300 text-sky-950',
+                ok: 'bg-emerald-50 border-emerald-400 text-emerald-950',
+                warn: 'bg-amber-50 border-amber-400 text-amber-950',
+            };
+            inner.className = `rounded-2xl border-2 px-4 py-3 text-lg font-bold shadow-sm flex items-center justify-between gap-3 ${styles[tone] || styles.info}`;
+            text.innerText = msg;
+            wrap.classList.remove('hidden');
+        }
+
+        window.hideBanner = function() {
+            document.getElementById('app-banner').classList.add('hidden');
+        };
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeHttpUrl(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return '';
+            try {
+                const u = new URL(s);
+                return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+            } catch {
+                return '';
+            }
+        }
+
+        function sanitizePhone(raw) {
+            return String(raw || '').replace(/[^0-9+]/g, '');
+        }
+
+        function encodeSharePayload(data) {
+            const minimal = {
+                dailyNote: data.dailyNote || '',
+                homeAddress: data.homeAddress || '',
+                sosPhone: data.sosPhone || '',
+                tasks: (data.tasks || []).map(t => ({ id: t.id, time: t.time, title: t.title, completed: false })),
+                family: (data.family || []).map(f => ({ id: f.id, name: f.name, relation: f.relation, phone: f.phone, photo: f.photo }))
+            };
+            const bytes = new TextEncoder().encode(JSON.stringify(minimal));
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeSharePayload(encoded) {
+            if (!encoded) return null;
+            try {
+                let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const bin = atob(b64);
+                const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+                const parsed = JSON.parse(new TextDecoder().decode(bytes));
+                if (!parsed || typeof parsed !== 'object') return null;
+                return parsed;
+            } catch {
+                return null;
+            }
+        }
+
         function resolveFamilyId() {
             const urlParams = new URLSearchParams(window.location.search);
             const fromUrl = urlParams.get('family');
             if (fromUrl && fromUrl.trim().length > 0) {
-                const cleanId = fromUrl.trim().toLowerCase();
-                localStorage.setItem('alzheimer_family_id', cleanId);
-                return cleanId;
+                const cleanId = fromUrl.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+                if (cleanId) {
+                    localStorage.setItem('alzheimer_family_id', cleanId);
+                    return cleanId;
+                }
             }
             const stored = localStorage.getItem('alzheimer_family_id');
             if (stored) return stored;
-            
+
             const newId = 'rodina-' + Math.random().toString(36).substring(2, 8);
             localStorage.setItem('alzheimer_family_id', newId);
             return newId;
         }
 
-        let FAMILY_ID = resolveFamilyId();
-        const firebaseConfig = { apiKey: "", authDomain: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: "" };
+        function todayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
 
+        let FAMILY_ID = resolveFamilyId();
         let appData = {
+            partnerPin: DEFAULT_PIN,
+            lastResetDate: todayKey(),
             dailyNote: "Dnes je krásny deň. Nezabudni sa po raňajkách napiť vody a o 10:00 príde Zuzka.",
             homeAddress: "Vysoká 15, Bratislava",
             sosPhone: "0902250390",
@@ -277,56 +399,77 @@
             ]
         };
 
-        let db = null, isCloudActive = false;
-
-        function initDatabase() {
-            document.getElementById('family-badge').innerText = FAMILY_ID;
-            document.getElementById('display-family-id').innerText = FAMILY_ID;
-            updateQrCode();
-
-            if (firebaseConfig.apiKey && firebaseConfig.projectId) {
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                isCloudActive = true;
-                document.getElementById('sync-status').className = "w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-sm";
-                document.getElementById('sync-text').innerText = "Cloud aktívny";
-                onSnapshot(doc(db, "families", FAMILY_ID), (snap) => {
-                    if (snap.exists()) { appData = snap.data(); renderAll(); } else { saveData(); }
-                });
-            } else {
-                const saved = localStorage.getItem(`alzheimer_data_${FAMILY_ID}`);
-                if (saved) {
-                    try { appData = JSON.parse(saved); } catch (e) {}
+        function ensureDailyReset() {
+            const today = todayKey();
+            if (appData.lastResetDate !== today) {
+                appData.lastResetDate = today;
+                if (Array.isArray(appData.tasks)) {
+                    appData.tasks = appData.tasks.map(t => ({ ...t, completed: false }));
                 }
-                renderAll();
+                localStorage.setItem(`alzheimer_data_${FAMILY_ID}`, JSON.stringify(appData));
             }
         }
 
-        async function saveData() {
+        function initDatabase() {
+            document.getElementById('family-badge').innerText = `Kód rodiny: ${FAMILY_ID}`;
+            document.getElementById('display-family-id').innerText = FAMILY_ID;
+
+            const saved = localStorage.getItem(`alzheimer_data_${FAMILY_ID}`);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appData = { ...appData, ...parsed };
+                } catch (e) {}
+            }
+
+            // Import údajov z QR kódu / odkazu (#d=...) ak prišiel od opatrovníka
+            const hash = window.location.hash || '';
+            if (hash.startsWith('#d=')) {
+                const imported = decodeSharePayload(hash.slice(3));
+                if (imported) {
+                    appData = {
+                        ...appData,
+                        ...imported,
+                        lastResetDate: todayKey()
+                    };
+                    localStorage.setItem(`alzheimer_data_${FAMILY_ID}`, JSON.stringify(appData));
+                    history.replaceState(null, '', `${window.location.pathname}?family=${encodeURIComponent(FAMILY_ID)}`);
+                    showBanner("Nastavenia od rodiny boli úspešne načítané.", "ok");
+                }
+            }
+
+            ensureDailyReset();
+            renderAll();
+            updateQrCode();
+        }
+
+        function saveData() {
             localStorage.setItem(`alzheimer_data_${FAMILY_ID}`, JSON.stringify(appData));
             renderAll();
-            if (isCloudActive && db) {
-                try { await setDoc(doc(db, "families", FAMILY_ID), appData); } catch (e) {}
-            }
+            updateQrCode();
+        }
+
+        function buildPatientShareUrl() {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const payload = encodeSharePayload(appData);
+            return `${baseUrl}?family=${encodeURIComponent(FAMILY_ID)}#d=${payload}`;
         }
 
         function updateQrCode() {
-            const baseUrl = window.location.origin + window.location.pathname;
-            const fullLink = `${baseUrl}?family=${FAMILY_ID}`;
+            const fullLink = buildPatientShareUrl();
             const canvas = document.getElementById('qr-canvas');
             if (window.QRCode && canvas) {
-                window.QRCode.toCanvas(canvas, fullLink, { width: 150, margin: 2 }, function (error) {
+                window.QRCode.toCanvas(canvas, fullLink, { width: 170, margin: 2 }, function (error) {
                     if (error) console.error(error);
                 });
             }
         }
 
         window.copyPatientLink = function() {
-            const baseUrl = window.location.origin + window.location.pathname;
-            const fullLink = `${baseUrl}?family=${FAMILY_ID}`;
+            const fullLink = buildPatientShareUrl();
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(fullLink).then(() => {
-                    alert("Odkaz bol skopírovaný! Pošlite ho pacientovi cez WhatsApp alebo SMS.");
+                    showBanner("Odkaz s nastaveniami bol skopírovaný. Pošlite ho pacientovi cez WhatsApp alebo SMS.", "ok");
                 });
             } else {
                 prompt("Skopírujte si tento odkaz:", fullLink);
@@ -341,71 +484,97 @@
             }
         };
 
-        function escapeHtml(str) {
-            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        function updateNextTaskPill() {
+            const pill = document.getElementById('next-task-pill');
+            if (!pill) return;
+            const now = new Date();
+            const curHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const pending = (appData.tasks || []).filter(t => !t.completed);
+            const next = pending.find(t => (t.time || '00:00') >= curHHMM) || pending[0];
+            if (next) {
+                pill.innerText = `Najbližšie: ${next.time ? next.time + ' – ' : ''}${next.title}`;
+                pill.classList.remove('hidden');
+            } else if ((appData.tasks || []).length > 0) {
+                pill.innerText = "✅ Všetky dnešné úlohy sú splnené";
+                pill.classList.remove('hidden');
+            } else {
+                pill.classList.add('hidden');
+            }
         }
 
         function renderAll() {
             document.getElementById('daily-note-display').innerText = appData.dailyNote || "Pekný a pokojný deň!";
+            updateNextTaskPill();
+
             const sosBox = document.getElementById('sos-alert-box');
             if (appData.lastSosAlert && appData.lastSosAlert.timestamp) {
                 sosBox.classList.remove('hidden');
                 document.getElementById('sos-time-display').innerText = `Čas: ${appData.lastSosAlert.timestamp}`;
-                if (appData.lastSosAlert.lat) {
-                    document.getElementById('sos-accuracy-display').innerText = `Presnosť: ~${Math.round(appData.lastSosAlert.accuracy)} m`;
-                    const url = `https://www.google.com/maps?q=${appData.lastSosAlert.lat},${appData.lastSosAlert.lng}`;
-                    document.getElementById('sos-map-link-container').innerHTML = `<a href="${url}" target="_blank" class="touch-action block w-full text-center bg-red-700 text-white font-bold py-3 rounded-xl shadow hover:bg-red-800">🗺 Otvoriť polohu na Google Mape</a>`;
+                if (typeof appData.lastSosAlert.lat === 'number' && typeof appData.lastSosAlert.lng === 'number') {
+                    document.getElementById('sos-accuracy-display').innerText = `Presnosť: ~${Math.round(appData.lastSosAlert.accuracy || 0)} m`;
+                    const lat = encodeURIComponent(appData.lastSosAlert.lat);
+                    const lng = encodeURIComponent(appData.lastSosAlert.lng);
+                    const url = `https://www.google.com/maps?q=${lat},${lng}`;
+                    document.getElementById('sos-map-link-container').innerHTML = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="touch-action block w-full text-center bg-red-700 text-white font-bold py-3 rounded-xl shadow hover:bg-red-800">🗺 Otvoriť polohu na Google Mape</a>`;
                 } else {
                     document.getElementById('sos-accuracy-display').innerText = "GPS nedostupné.";
                     document.getElementById('sos-map-link-container').innerHTML = "";
                 }
-            } else { sosBox.classList.add('hidden'); }
+            } else {
+                sosBox.classList.add('hidden');
+            }
 
-            // Plochý zoznam úloh: bez vnorených kariet, bez škrtania, s veľkým tlačidlom na počúvanie
-            const pt = document.getElementById('patient-tasks-list'); 
+            const pt = document.getElementById('patient-tasks-list');
             pt.innerHTML = "";
-            appData.tasks.forEach(t => {
-                const safeTitle = escapeHtml(t.title);
-                const safeTime = escapeHtml(t.time || '');
-                const isDone = t.completed;
-
-                pt.innerHTML += `
-                    <div class="touch-senior p-4 rounded-2xl border-2 ${isDone ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-300'} flex items-center justify-between gap-3">
-                        <div onclick="window.toggleTask(${t.id})" class="flex items-center gap-4 flex-1 cursor-pointer select-none">
-                            <span class="text-3xl">${isDone ? '✅' : '⭕'}</span>
-                            <div>
-                                <span class="text-xl font-black text-blue-900 block">${safeTime}</span>
-                                <span class="text-2xl font-bold ${isDone ? 'text-emerald-950 font-medium' : 'text-slate-900'}">${safeTitle}</span>
+            if (!appData.tasks || appData.tasks.length === 0) {
+                pt.innerHTML = `<p class="text-slate-500 text-center py-4">Zatiaľ žiadne dnešné úlohy.</p>`;
+            } else {
+                appData.tasks.forEach(t => {
+                    const safeTitle = escapeHtml(t.title);
+                    const safeTime = escapeHtml(t.time || '');
+                    const isDone = Boolean(t.completed);
+                    pt.innerHTML += `
+                        <div class="touch-senior p-4 rounded-2xl border-2 ${isDone ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-300'} flex items-center justify-between gap-3">
+                            <div onclick="window.toggleTask(${Number(t.id)})" class="flex items-center gap-4 flex-1 cursor-pointer select-none">
+                                <span class="text-3xl">${isDone ? '✅' : '⭕'}</span>
+                                <div>
+                                    <span class="text-xl font-black text-blue-900 block">${safeTime}</span>
+                                    <span class="text-2xl font-bold ${isDone ? 'text-emerald-950 font-medium' : 'text-slate-900'}">${safeTitle}</span>
+                                </div>
                             </div>
-                        </div>
-                        <button onclick="window.speakTask(${t.id})" class="touch-action px-5 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-2xl shadow-sm active:scale-95 transition" title="Prečítať nahlas">
-                            🔊
-                        </button>
-                    </div>`;
-            });
+                            <button onclick="window.speakTask(${Number(t.id)})" aria-label="Prečítať nahlas" class="touch-action px-5 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-2xl shadow-xs active:scale-95 transition">
+                                🔊
+                            </button>
+                        </div>`;
+                });
+            }
 
-            // Rodina: oddelené veľké tlačidlá Kto je? (56px) a Volať (56px)
-            const pf = document.getElementById('patient-family-list'); 
+            const pf = document.getElementById('patient-family-list');
             pf.innerHTML = "";
-            appData.family.forEach(p => {
+            (appData.family || []).forEach(p => {
                 const safeName = escapeHtml(p.name);
                 const safeRel = escapeHtml(p.relation);
-                const photoSrc = p.photo && p.photo.trim().length > 0 ? p.photo : "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80";
+                const safePhoto = sanitizeHttpUrl(p.photo);
+                const safePhone = sanitizePhone(p.phone);
+                const avatarHtml = safePhoto
+                    ? `<img src="${escapeHtml(safePhoto)}" alt="${safeName}" onerror="this.style.display='none'" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow">`
+                    : `<div class="w-24 h-24 rounded-full bg-slate-200 border-4 border-white shadow flex items-center justify-center text-4xl">👤</div>`;
 
                 pf.innerHTML += `
-                    <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-300 flex flex-col items-center text-center shadow-sm space-y-3">
-                        <img src="${photoSrc}" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow">
+                    <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-300 flex flex-col items-center text-center shadow-xs space-y-3">
+                        ${avatarHtml}
                         <div>
                             <h3 class="text-2xl font-extrabold text-slate-900">${safeName}</h3>
                             <p class="text-xl text-slate-700 font-semibold">${safeRel}</p>
                         </div>
                         <div class="grid grid-cols-2 gap-2 w-full pt-1">
-                            <button onclick="window.speakFamily(${p.id})" class="touch-action bg-amber-100 hover:bg-amber-200 text-amber-950 font-black py-3 rounded-xl border border-amber-300 text-lg active:scale-95 transition">
+                            <button onclick="window.speakFamily(${Number(p.id)})" class="touch-action bg-amber-100 hover:bg-amber-200 text-amber-950 font-black py-3 rounded-xl border border-amber-300 text-lg active:scale-95 transition">
                                 🔊 Kto je?
                             </button>
-                            <a href="tel:${p.phone}" class="touch-action bg-blue-700 hover:bg-blue-800 text-white font-black py-3 rounded-xl flex items-center justify-center text-lg shadow active:scale-95 transition">
-                                📞 Volať
-                            </a>
+                            ${safePhone
+                                ? `<a href="tel:${escapeHtml(safePhone)}" class="touch-action bg-blue-700 hover:bg-blue-800 text-white font-black py-3 rounded-xl flex items-center justify-center text-lg shadow active:scale-95 transition">📞 Volať</a>`
+                                : `<span class="touch-action bg-slate-200 text-slate-500 font-bold py-3 rounded-xl flex items-center justify-center text-base">Bez čísla</span>`
+                            }
                         </div>
                     </div>`;
             });
@@ -414,27 +583,27 @@
             document.getElementById('input-home-address').value = appData.homeAddress || "";
             document.getElementById('input-sos-phone').value = appData.sosPhone || "";
 
-            const prt = document.getElementById('partner-tasks-list'); 
+            const prt = document.getElementById('partner-tasks-list');
             prt.innerHTML = "";
-            appData.tasks.forEach(t => { 
+            (appData.tasks || []).forEach(t => {
                 prt.innerHTML += `
-                    <div class="flex justify-between items-center p-3 bg-slate-50 border rounded-xl text-lg">
+                    <div class="flex justify-between items-center p-3 bg-slate-50 border rounded-xl text-lg gap-2">
                         <span><b>${escapeHtml(t.time)}</b> ${escapeHtml(t.title)}</span>
-                        <button onclick="window.deleteTask(${t.id})" class="touch-action text-red-700 font-bold px-3 py-2 bg-red-100 rounded-lg">🗑 Zmazať</button>
-                    </div>`; 
+                        <button onclick="window.deleteTask(${Number(t.id)})" class="touch-action text-red-700 font-bold px-3 py-2 bg-red-100 rounded-lg shrink-0">🗑 Zmazať</button>
+                    </div>`;
             });
 
-            const prf = document.getElementById('partner-family-list'); 
+            const prf = document.getElementById('partner-family-list');
             prf.innerHTML = "";
-            appData.family.forEach(p => { 
+            (appData.family || []).forEach(p => {
                 prf.innerHTML += `
-                    <div class="flex justify-between items-center p-3 bg-slate-50 border rounded-xl text-lg">
+                    <div class="flex justify-between items-center p-3 bg-slate-50 border rounded-xl text-lg gap-2">
                         <div>
                             <span class="font-bold">${escapeHtml(p.name)}</span> <span class="text-slate-600">(${escapeHtml(p.relation)})</span>
                             <div class="text-sm text-slate-600">${escapeHtml(p.phone)}</div>
                         </div>
-                        <button onclick="window.deleteFamilyMember(${p.id})" class="touch-action text-red-700 font-bold px-3 py-2 bg-red-100 rounded-lg">🗑 Zmazať</button>
-                    </div>`; 
+                        <button onclick="window.deleteFamilyMember(${Number(p.id)})" class="touch-action text-red-700 font-bold px-3 py-2 bg-red-100 rounded-lg shrink-0">🗑 Zmazať</button>
+                    </div>`;
             });
         }
 
@@ -446,7 +615,7 @@
             sosSecondsLeft = 5;
             document.getElementById('sos-timer-number').innerText = sosSecondsLeft;
             document.getElementById('sos-countdown-modal').classList.remove('hidden');
-            
+
             window.speakText("Zavolám pomoc. Ak je to omyl, stlačte zrušiť.");
 
             if (sosCountdownInterval) clearInterval(sosCountdownInterval);
@@ -470,46 +639,49 @@
         window.executeSOSNow = function() {
             if (sosCountdownInterval) clearInterval(sosCountdownInterval);
             document.getElementById('sos-countdown-modal').classList.add('hidden');
-            window.speakText("Vytáčam pomoc.");
 
+            const dialNumber = sanitizePhone(appData.sosPhone);
+            if (!dialNumber) {
+                window.speakText("Opatrovník zatiaľ nenastavil telefónne číslo pre pomoc.");
+                showBanner("Opatrovník zatiaľ nenastavil SOS telefónne číslo.", "warn");
+                return;
+            }
+
+            window.speakText("Vytáčam pomoc.");
             const nowStr = new Date().toLocaleString('sk-SK');
-            const dial = () => { 
-                if (appData.sosPhone) {
-                    window.location.href = `tel:${appData.sosPhone}`; 
-                }
-            };
+            const dial = () => { window.location.href = `tel:${dialNumber}`; };
 
             if ("geolocation" in navigator) {
                 navigator.geolocation.getCurrentPosition(
-                    async (pos) => { 
-                        appData.lastSosAlert = { timestamp: nowStr, lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }; 
-                        await saveData(); 
-                        dial(); 
+                    (pos) => {
+                        appData.lastSosAlert = { timestamp: nowStr, lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
+                        saveData();
+                        dial();
                     },
-                    async () => { 
-                        appData.lastSosAlert = { timestamp: nowStr, lat: null, lng: null, accuracy: null }; 
-                        await saveData(); 
-                        dial(); 
+                    () => {
+                        appData.lastSosAlert = { timestamp: nowStr, lat: null, lng: null, accuracy: null };
+                        saveData();
+                        dial();
                     },
-                    { enableHighAccuracy: true, timeout: 6000 }
+                    { enableHighAccuracy: true, timeout: 4500 }
                 );
-            } else { 
-                appData.lastSosAlert = { timestamp: nowStr, lat: null, lng: null, accuracy: null }; 
-                saveData(); 
-                dial(); 
+            } else {
+                appData.lastSosAlert = { timestamp: nowStr, lat: null, lng: null, accuracy: null };
+                saveData();
+                dial();
             }
         };
 
         window.clearSosAlert = () => { appData.lastSosAlert = null; saveData(); };
 
         window.navigateHome = () => {
-            if (!appData.homeAddress) {
-                alert("Opatrovník zatiaľ nezadal adresu domova.");
+            if (!appData.homeAddress || !appData.homeAddress.trim()) {
+                window.speakText("Opatrovník zatiaľ nezadal adresu domova.");
+                showBanner("Opatrovník zatiaľ nezadal adresu domova.", "warn");
                 return;
             }
-            const enc = encodeURIComponent(appData.homeAddress);
+            const enc = encodeURIComponent(appData.homeAddress.trim());
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
             if (isIOS) {
                 window.location.href = `maps://?daddr=${enc}&dirflg=w`;
             } else {
@@ -520,16 +692,16 @@
             }
         };
 
-        window.toggleTask = (id) => { 
-            const t = appData.tasks.find(x => x.id === id); 
-            if (t) { 
-                t.completed = !t.completed; 
-                saveData(); 
-            } 
+        window.toggleTask = (id) => {
+            const t = (appData.tasks || []).find(x => x.id === id);
+            if (t) {
+                t.completed = !t.completed;
+                saveData();
+            }
         };
 
         window.speakTask = (id) => {
-            const t = appData.tasks.find(x => x.id === id);
+            const t = (appData.tasks || []).find(x => x.id === id);
             if (t) {
                 const text = (t.time ? t.time + ". " : "") + t.title;
                 window.speakText(text);
@@ -537,97 +709,113 @@
         };
 
         window.speakFamily = (id) => {
-            const p = appData.family.find(x => x.id === id);
+            const p = (appData.family || []).find(x => x.id === id);
             if (p) {
                 window.speakText(`${p.name}, ${p.relation}`);
             }
         };
 
-        window.speakText = (txt) => { 
-            if ('speechSynthesis' in window) { 
-                window.speechSynthesis.cancel(); 
-                const u = new SpeechSynthesisUtterance(txt); 
-                u.lang = 'sk-SK'; 
-                u.rate = 0.85; 
-                window.speechSynthesis.speak(u); 
-            } 
+        window.speakText = (txt) => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(txt);
+                u.lang = 'sk-SK';
+                u.rate = 0.85;
+                window.speechSynthesis.speak(u);
+            }
         };
 
-        window.togglePartnerMode = () => { 
-            const pv = document.getElementById('partner-view'); 
-            if (pv.classList.contains('hidden')) { 
-                const input = prompt("Zadajte PIN partnera (predvolený: 1234):");
-                if (input === PARTNER_PIN) { 
-                    document.getElementById('patient-view').classList.add('hidden'); 
-                    pv.classList.remove('hidden'); 
-                    updateQrCode(); 
-                } 
-            } else { 
-                window.switchToPatientView(); 
-            } 
+        window.togglePartnerMode = () => {
+            const pv = document.getElementById('partner-view');
+            if (pv.classList.contains('hidden')) {
+                const expectedPin = String(appData.partnerPin || DEFAULT_PIN);
+                const input = prompt("Zadajte PIN opatrovníka:");
+                if (input === expectedPin) {
+                    document.getElementById('patient-view').classList.add('hidden');
+                    pv.classList.remove('hidden');
+                    updateQrCode();
+                } else if (input !== null) {
+                    showBanner("Nesprávny PIN opatrovníka.", "warn");
+                }
+            } else {
+                window.switchToPatientView();
+            }
         };
 
-        window.switchToPatientView = () => { 
-            document.getElementById('partner-view').classList.add('hidden'); 
-            document.getElementById('patient-view').classList.remove('hidden'); 
+        window.switchToPatientView = () => {
+            document.getElementById('partner-view').classList.add('hidden');
+            document.getElementById('patient-view').classList.remove('hidden');
         };
 
-        window.saveGeneralSettings = () => { 
-            appData.dailyNote = document.getElementById('input-daily-note').value; 
-            appData.homeAddress = document.getElementById('input-home-address').value; 
-            appData.sosPhone = document.getElementById('input-sos-phone').value; 
-            saveData(); 
-            alert("Nastavenia boli úspešne uložené!"); 
+        window.saveGeneralSettings = () => {
+            appData.dailyNote = document.getElementById('input-daily-note').value;
+            appData.homeAddress = document.getElementById('input-home-address').value.trim();
+            appData.sosPhone = document.getElementById('input-sos-phone').value.trim();
+            const newPin = document.getElementById('input-partner-pin').value.trim();
+            if (newPin.length >= 4) {
+                appData.partnerPin = newPin;
+                document.getElementById('input-partner-pin').value = "";
+            }
+            saveData();
+            showBanner("Nastavenia boli uložené.", "ok");
         };
 
-        window.addTask = () => { 
+        window.addTask = () => {
             const time = document.getElementById('input-task-time').value;
-            const title = document.getElementById('input-task-title').value.trim(); 
-            if (title) { 
-                appData.tasks.push({ id: Date.now(), time, title, completed: false }); 
-                appData.tasks.sort((a,b)=>a.time.localeCompare(b.time)); 
+            const title = document.getElementById('input-task-title').value.trim();
+            if (title) {
+                appData.tasks.push({ id: Date.now(), time, title, completed: false });
+                appData.tasks.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
                 document.getElementById('input-task-title').value = "";
-                saveData(); 
-            } 
+                saveData();
+            }
         };
 
-        window.deleteTask = (id) => { 
-            appData.tasks = appData.tasks.filter(t => t.id !== id); 
-            saveData(); 
+        window.deleteTask = (id) => {
+            appData.tasks = (appData.tasks || []).filter(t => t.id !== id);
+            saveData();
         };
 
-        window.addFamilyMember = () => { 
+        window.addFamilyMember = () => {
             const name = document.getElementById('input-fam-name').value.trim();
             const relation = document.getElementById('input-fam-relation').value.trim();
             const phone = document.getElementById('input-fam-phone').value.trim();
-            const photo = document.getElementById('input-fam-photo').value.trim(); 
-            if (name && relation) { 
-                appData.family.push({ id: Date.now(), name, relation, phone, photo }); 
+            const photo = sanitizeHttpUrl(document.getElementById('input-fam-photo').value.trim());
+            if (name && relation) {
+                appData.family.push({ id: Date.now(), name, relation, phone, photo });
                 document.getElementById('input-fam-name').value = "";
                 document.getElementById('input-fam-relation').value = "";
                 document.getElementById('input-fam-phone').value = "";
                 document.getElementById('input-fam-photo').value = "";
-                saveData(); 
-            } 
+                saveData();
+            }
         };
 
-        window.deleteFamilyMember = (id) => { 
-            appData.family = appData.family.filter(f => f.id !== id); 
-            saveData(); 
+        window.deleteFamilyMember = (id) => {
+            appData.family = (appData.family || []).filter(f => f.id !== id);
+            saveData();
         };
 
         function updateClock() {
+            ensureDailyReset();
             const now = new Date(), h = now.getHours();
             document.getElementById('current-time').innerText = `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-            document.getElementById('day-part').innerText = h < 9 ? "Ráno" : h < 12 ? "Dopoludnie" : h < 14 ? "Obed" : h < 18 ? "Popoludnie" : h < 22 ? "Večer" : "Noc";
+            let part = "Noc", icon = "🌙";
+            if (h >= 5 && h < 9) { part = "Ráno"; icon = "🌅"; }
+            else if (h >= 9 && h < 12) { part = "Dopoludnie"; icon = "☀️"; }
+            else if (h >= 12 && h < 14) { part = "Obed"; icon = "☀️"; }
+            else if (h >= 14 && h < 18) { part = "Popoludnie"; icon = "🌤️"; }
+            else if (h >= 18 && h < 22) { part = "Večer"; icon = "🌆"; }
+            document.getElementById('day-part').innerText = part;
+            document.getElementById('day-part-icon').innerText = icon;
             document.getElementById('current-date').innerText = now.toLocaleDateString('sk-SK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            updateNextTaskPill();
         }
 
-        setInterval(updateClock, 1000); 
-        updateClock(); 
+        setInterval(updateClock, 10000);
+        updateClock();
         initDatabase();
-    </script>
-    <script>
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
         }
